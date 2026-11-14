@@ -1,5 +1,7 @@
 export type ColonyStatus = 'active' | 'inactive' | 'deceased';
 export type ColonyLogType = 'feeding' | 'count_update' | 'event' | 'note'
+export type ColonyNestType = 'Tubo de Ensayo' | "Nido Fundacional" | "Nido Definitivo"
+export type ColonyForagingBox = null | '1x1' | '2x1' | '2x2'
 
 export interface Colony {
     id: string;
@@ -8,7 +10,8 @@ export interface Colony {
     species: string;
     foundation_date: string;
     worker_count: number;
-    nest_type?: string;
+    nest_type?: ColonyNestType;
+    foraging_box?: ColonyForagingBox;
     status: ColonyStatus;
     notes?: string;
     created_at: string;
@@ -16,6 +19,7 @@ export interface Colony {
     last_food_icon?:string|null;
     last_food_name?:string|null
 }
+export type NewColony = Omit<Colony, 'id' | 'created_at' | 'last_fed_at' | 'last_food_icon' | 'last_food_name'>;
 
 export interface ColonyLog {
     id: string;

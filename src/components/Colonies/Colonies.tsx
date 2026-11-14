@@ -1,8 +1,10 @@
 import { useState, useEffect } from 'react'
 import { supabase } from "../../lib/supabase"
-import type { Colony, Food } from '../../types/colony'
+import type { Colony, Food, NewColony } from '../../types/colony'
 
 import ColonyCard from './ColonyCard'
+import NewColonyModal from './NewColonyModal';
+import ColonyDetailModal from './ColonyDetailModal';
 
 export default function Colonies() {
 
@@ -10,7 +12,28 @@ export default function Colonies() {
     const [loading, setLoading] = useState<boolean>(true);
     const [errorMsg, setErrorMsg] = useState<string | null>(null);
     const [foods, setFoods] = useState<Food[]>([]);
+    const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
+    const [selectedColony, setSelectedColony] = useState<Colony | null>(null)
 
+    async function handleCreateColony (newColony:NewColony){
+        try {
+            const {error} = await supabase
+            .from('ants_colonies')
+            .insert([newColony]);
+
+            if (error) {
+                console.error("Error al crear colonia: ", error.message);
+                alert("No se ha podido crear la colonia: " + error.message);
+
+            }else {
+                console.log("Colonia creada.");
+                setIsModalOpen(false);
+                fetchColonies();
+            }
+        }catch (err){
+                console.error("Fallo de red al crear la colonia: ", err)
+        }
+    }
     async function fetchColonies() {
             try {
                 const { data, error } = await supabase.from('ants_colonies_view').select('*');
@@ -119,12 +142,26 @@ export default function Colonies() {
     }
 
     return <>
-        <h1 className="p-4 text-2xl font-bold">Colonias</h1>
-        <div className='grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6'>
+        <header className='flex flex-row justify-between my-5'>
+            <h1 className="p-4 text-2xl font-bold">Colonias</h1>
+            <button 
+            type="button"
+            onClick={()=>setIsModalOpen(true)}
+            className='px-4 py-0 bg-amber-500 hover:bg-amber-600 text-white font-medium rounded-lg text-sm shadow-sm '>+ Nueva Colonia</button>
+        </header>
+        <div className='grid grid-cols-[repeat(auto-fill,minmax(320px,1fr))] gap-6'>
             {colonies.map((colony) => (
-                <ColonyCard key={colony.id} colony={colony} onFeed={handleFeed} foods={foods} />
+                <ColonyCard key={colony.id} colony={colony} onFeed={handleFeed} foods={foods} onSelect={() => setSelectedColony(colony)} />
             ))}
         </div>
+        <NewColonyModal
+        isOpen={isModalOpen}
+        onClose={()=>setIsModalOpen(false)}
+        onSave={handleCreateColony}/>
+
+        <ColonyDetailModal
+            colony={selectedColony}
+            onClose={()=>setSelectedColony(null)}/>
     </>
 
 }

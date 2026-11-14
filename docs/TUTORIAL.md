@@ -399,6 +399,57 @@ Al confirmar una comida en `handleFeed`, invocamos `fetchColonies()` para re-con
 
 ---
 
-## 🚀 Próximo Hito: Formulario de Alta de Nuevas Colonias
-Con el ciclo completo de lectura, alimentación, modal, histórico relacional y semáforo visual funcionando, el siguiente paso es permitir dar de alta nuevas colonias desde la interfaz con su reina, especie y recuento inicial de obreras.
+## Capítulo 12: Formularios Controlados, Utility Types (`Omit`) y Mutaciones de Alta
+
+Para permitir la creación de nuevas entidades sin duplicar interfaces ni desincronizar el contrato con PostgreSQL:
+
+### 1. El Utility Type `Omit<T, K>`
+En lugar de reescribir una nueva interfaz `NewColony` campo por campo, reutilizamos la definición original `Colony` sustrayendo los campos generados por el motor de base de datos (`id`, `created_at`, vistas calculadas):
+
+```typescript
+export type NewColony = Omit<Colony, 'id' | 'created_at' | 'last_fed_at' | 'last_food_icon' | 'last_food_name'>;
+```
+* **Principio DRY (Don't Repeat Yourself):** Cualquier cambio en los tipos base se propaga automáticamente al formulario.
+
+### 2. Estado Único Agrupado (`formData`)
+En lugar de dispersar el formulario en múltiples `useState`, empaquetamos el estado en un único objeto fuertemente tipado:
+```typescript
+const [formData, setFormData] = useState<NewColony>({
+    name: "",
+    species: "",
+    queen_name: "",
+    foundation_date: new Date().toISOString().split('T')[0],
+    worker_count: 0,
+    nest_type: 'Tubo de Ensayo',
+    foraging_box: null,
+    status: 'active',
+    notes: ''
+});
+```
+
+* **Actualización con Spread Operator:** Para actualizar un campo preservando los demás:  
+  `setFormData({ ...formData, [campo]: valor })`
+
+### 3. Eventos en React 19: `React.SubmitEvent` vs `FormEvent` (Deprecated)
+En React 19, los tipos de eventos se alinean con la especificación nativa W3C de los navegadores:
+```typescript
+function handleSubmit(e: React.SubmitEvent) {
+    e.preventDefault(); // Detiene el POST síncrono del navegador
+    onSave(formData);
+}
+```
+
+### 4. Ciclo de Mutación y Recarga
+1. El usuario pulsa *"Guardar Colonia"*.
+2. El modal emite el callback `onSave(formData)`.
+3. El componente padre ejecuta:
+   ```typescript
+   await supabase.from('ants_colonies').insert([newColony]);
+   fetchColonies(); // Reactualiza la cuadrícula de forma transparente
+   ```
+
+---
+
+## 🚀 Próximo Hito: Detalle de Colonia y Galería Fotográfica
+El núcleo del gestor de colonias ya permite altas, listados en tiempo real y registro histórico de alimentación. Los siguientes pasos permitirán entrar al detalle de cada colonia, registrar recuentos periódicos de obreras y almacenar fotos de evolución biológica en Supabase Storage.
 
