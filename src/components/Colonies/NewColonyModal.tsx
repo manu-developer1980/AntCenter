@@ -179,7 +179,7 @@ export default function NewColonyModal({
                             Tipo de Caja de Forrajeo
                         </label>
                         <select
-                            value={formData.foraging_box}
+                            value={formData.foraging_box ?? 'null'}
                             onChange={(e) =>
                                 setFormData({
                                     ...formData,

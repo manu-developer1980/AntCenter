@@ -40,14 +40,18 @@ export default function Colonies() {
 
             if (error) {
                 console.error('Error al traer colonias', error);
-                setErrorMsg(error.message);
+                setErrorMsg(
+                    error instanceof Error ? error.message : 'Error de conexión'
+                );
             } else {
                 console.log('Datos recibidos de Supabase', data);
                 setColonies(data);
             }
         } catch (error) {
             console.log('Ha fallado algo.', error);
-            setErrorMsg(error);
+            setErrorMsg(
+                error instanceof Error ? error.message : 'Error de conexión',
+            );
         } finally {
             setLoading(false);
         }
@@ -61,14 +65,18 @@ export default function Colonies() {
 
             if (error) {
                 console.error('Error al traer los tipos de comida', error);
-                setErrorMsg(error.message);
+                setErrorMsg(
+                    error instanceof Error ? error.message : 'Error de conexión'
+                );
             } else {
                 console.log('Datos recibidos de Supabase', data);
                 setFoods(data);
             }
         } catch (error) {
             console.log('Ha fallado algo.', error);
-            setErrorMsg(error);
+            setErrorMsg(
+                error instanceof Error ? error.message : 'Error de conexión',
+            );
         } finally {
             setLoading(false);
         }
@@ -88,7 +96,9 @@ export default function Colonies() {
 
             if (error) {
                 console.log('Error al registrar alimantos: ', error);
-                setErrorMsg(error.message);
+                setErrorMsg(
+                    error instanceof Error ? error.message : 'Error de conexión'
+                );
             } else {
                 const datos = {
                     colony_id: colonyId,
@@ -102,8 +112,7 @@ export default function Colonies() {
                 fetchColonies();
             }
         } catch (error) {
-            console.log('Algo ha fallado: ', error);
-            setErrorMsg(error);
+            console.error('Algo ha fallado: ', error);
         }
     }
 

@@ -18,13 +18,6 @@ export default function ColonyDetailModal({
     const [logs, setLogs] = useState<ExtendedLog[]>([]);
     const [loadingLogs, setLoadingLogs] = useState<boolean>(true);
     const [isEditing, setIsEditing] = useState<boolean>(false);
-    const [editData, setEditData] = useState({
-        worker_count: colony?.worker_count || 0,
-        nest_type: colony?.nest_type,
-        foragin_box: colony?.foraging_box,
-        status: colony?.status || 'active',
-        notes: colony?.notes || '',
-    });
 
     useEffect(() => {
         async function fetchLogs() {
