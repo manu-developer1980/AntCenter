@@ -450,6 +450,29 @@ function handleSubmit(e: React.SubmitEvent) {
 
 ---
 
-## 🚀 Próximo Hito: Detalle de Colonia y Galería Fotográfica
-El núcleo del gestor de colonias ya permite altas, listados en tiempo real y registro histórico de alimentación. Los siguientes pasos permitirán entrar al detalle de cada colonia, registrar recuentos periódicos de obreras y almacenar fotos de evolución biológica en Supabase Storage.
+## Capítulo 13: Consultas Relacionales (JOIN) y el Ciclo de Vida de `useEffect`
+
+Para mostrar la ficha técnica completa y el historial de alimentación de una colonia, conectamos una vista modal (`ColonyDetailModal`) que consulta eventos relacionados.
+
+### 1. Consultas Relacionales Automáticas en Supabase
+Gracias a la clave foránea `food_id` creada en PostgreSQL, PostgREST resuelve el `JOIN` en una sola petición HTTP sin necesidad de escribir SQL complejo en el cliente:
+
+```typescript
+const { data, error } = await supabase
+    .from('ants_colony_logs')
+    .select('*, ants_foods(name, icon)')
+    .eq('colony_id', colony.id)
+    .order('created_at', { ascending: false });
+```
+
+### 2. ¿Por qué declarar la función asíncrona dentro de `useEffect`?
+1. **Los callbacks de `useEffect` no pueden ser directamente async:** React espera que el callback devuelva `void` o una función de limpieza (*cleanup function*). Si pusieras `useEffect(async () => ...)`, devolvería una Promesa y React daría error.
+2. **Estabilidad de referencias en memoria:** Si declaras `fetchLogs` fuera del `useEffect` (en el cuerpo del componente), la función se recrea en cada render de React con una nueva referencia de memoria. Si la incluyes en las dependencias, provocaría re-renders innecesarios o bucles infinitos a menos que se memorice con `useCallback`.
+3. **Regla de oro de React:** Si una función asíncrona solo se utiliza dentro de un `useEffect`, declárala directamente dentro de ese efecto.
+
+---
+
+## 🚀 Próximo Hito: Galería Fotográfica y Gestión de Colonias
+Con la ficha técnica y el registro histórico operativo, el siguiente avance permitirá gestionar el ciclo vital de la colonia (actualizaciones de obreras, cambios de nido) y almacenamiento multimedia en Supabase Storage.
+
 

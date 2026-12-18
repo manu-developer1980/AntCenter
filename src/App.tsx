@@ -1,14 +1,10 @@
-import Colonies from './components/Colonies/Colonies'
+import Colonies from './components/Colonies/Colonies';
 function App() {
-
-
-
-  return (
-    <main className="p-10">
-      <Colonies />
-    </main>
-
-  )
+    return (
+        <main className="p-10">
+            <Colonies />
+        </main>
+    );
 }
 
-export default App
+export default App;

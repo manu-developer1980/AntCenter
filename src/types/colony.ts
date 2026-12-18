@@ -1,7 +1,8 @@
 export type ColonyStatus = 'active' | 'inactive' | 'deceased';
-export type ColonyLogType = 'feeding' | 'count_update' | 'event' | 'note'
-export type ColonyNestType = 'Tubo de Ensayo' | "Nido Fundacional" | "Nido Definitivo"
-export type ColonyForagingBox = null | '1x1' | '2x1' | '2x2'
+export type ColonyLogType = 'feeding' | 'count_update' | 'event' | 'note';
+export type ColonyNestType =
+    'Tubo de Ensayo' | 'Nido Fundacional' | 'Nido Definitivo';
+export type ColonyForagingBox = null | '1x1' | '2x1' | '2x2';
 
 export interface Colony {
     id: string;
@@ -15,11 +16,14 @@ export interface Colony {
     status: ColonyStatus;
     notes?: string;
     created_at: string;
-    last_fed_at?:string|null;
-    last_food_icon?:string|null;
-    last_food_name?:string|null
+    last_fed_at?: string | null;
+    last_food_icon?: string | null;
+    last_food_name?: string | null;
 }
-export type NewColony = Omit<Colony, 'id' | 'created_at' | 'last_fed_at' | 'last_food_icon' | 'last_food_name'>;
+export type NewColony = Omit<
+    Colony,
+    'id' | 'created_at' | 'last_fed_at' | 'last_food_icon' | 'last_food_name'
+>;
 
 export interface ColonyLog {
     id: string;
@@ -38,4 +42,9 @@ export interface Food {
     icon?: string;
 }
 
-export const FOOD_OPTIONS = ['🪱 Tenebrio', '🍯 Agua-miel', '🌾 Semillas', '🍗 Pavo'] as const;
+export const FOOD_OPTIONS = [
+    '🪱 Tenebrio',
+    '🍯 Agua-miel',
+    '🌾 Semillas',
+    '🍗 Pavo',
+] as const;
